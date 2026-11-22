@@ -1,0 +1,15 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.env
+
+# Node.js
+node_modules/
+dist/
+build/
+.env
+
+# System Files
+.DS_Store
+Thumbs.db
