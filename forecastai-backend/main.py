@@ -11,15 +11,13 @@ import pandas as pd
 from prophet import Prophet
 import io
 import os
-from google import genai
+from openai import OpenAI # <-- OpenRouter এর জন্য নতুন ইমপোর্ট
 
 # ==========================================
 # 1. Database & Security Setup
 # ==========================================
-# 🚨 ডেটাবেস লিংক
 SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "তোমার_নিয়ন_লিংক_এখানে_ডিফল্ট_হিসেবে_রাখতে_পারো")
 
-# 🚨 ডেটাবেস কানেকশন ড্রপ ঠেকানোর জন্য pool_pre_ping এবং pool_recycle যোগ করা হলো
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL, 
     pool_pre_ping=True, 
@@ -36,11 +34,13 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
 
 # ==========================================
-# 2. AI Setup (Gemini Cloud AI)
+# 2. AI Setup (OpenRouter - Llama 3)
 # ==========================================
-# 🚨 এখানে তোমার আসল Gemini API Key বসাও
-GEMINI_API_KEY =GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-client = genai.Client(api_key=GEMINI_API_KEY)
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+client = OpenAI(
+    base_url="https://openrouter.ai/api/v1",
+    api_key=OPENROUTER_API_KEY,
+)
 
 # ==========================================
 # 3. Database Models
@@ -60,7 +60,6 @@ class Sale(Base):
     price = Column(Float)
     date = Column(DateTime, default=datetime.utcnow)
 
-# ডেটাবেসে টেবিল তৈরি করা
 Base.metadata.create_all(bind=engine)
 
 # ==========================================
@@ -235,7 +234,7 @@ async def upload_sales_csv(file: UploadFile = File(...), db: Session = Depends(g
         raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
 
 # ==========================================
-# 8. Chatbot Endpoint (Gemini Cloud AI)
+# 8. Chatbot Endpoint (OpenRouter)
 # ==========================================
 @app.post("/api/chat")
 def chat_with_ai(request: ChatRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
@@ -250,12 +249,12 @@ def chat_with_ai(request: ChatRequest, db: Session = Depends(get_db), current_us
     """
 
     try:
-        # 🚨 মডেলের নাম gemini-2.0-flash করা হলো
-        response = client.models.generate_content(
-            model='gemini-2.0-flash', 
-            contents=prompt,
+        # OpenRouter API কল করা হচ্ছে
+        completion = client.chat.completions.create(
+            model="meta-llama/llama-3-8b-instruct:free",
+            messages=[{"role": "user", "content": prompt}]
         )
-        return {"reply": response.text}
+        return {"reply": completion.choices[0].message.content}
     except Exception as e:
         print("\n=== CHATBOT ERROR ===")
         print(str(e))
