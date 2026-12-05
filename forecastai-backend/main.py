@@ -11,7 +11,7 @@ import pandas as pd
 from prophet import Prophet
 import io
 import os
-from openai import OpenAI # <-- OpenRouter এর জন্য নতুন ইমপোর্ট
+from openai import OpenAI
 
 # ==========================================
 # 1. Database & Security Setup
@@ -34,7 +34,7 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
 
 # ==========================================
-# 2. AI Setup (OpenRouter - Llama 3)
+# 2. AI Setup (OpenRouter - Llama 3.1)
 # ==========================================
 OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 client = OpenAI(
@@ -249,9 +249,9 @@ def chat_with_ai(request: ChatRequest, db: Session = Depends(get_db), current_us
     """
 
     try:
-        # OpenRouter API কল করা হচ্ছে
+        # 🚨 মডেলের নাম এখানে আপডেট করা হলো (llama-3.1)
         completion = client.chat.completions.create(
-            model="meta-llama/llama-3-8b-instruct:free",
+            model="meta-llama/llama-3.1-8b-instruct:free",
             messages=[{"role": "user", "content": prompt}]
         )
         return {"reply": completion.choices[0].message.content}
