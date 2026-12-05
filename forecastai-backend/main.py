@@ -251,7 +251,7 @@ def chat_with_ai(request: ChatRequest, db: Session = Depends(get_db), current_us
     try:
         # 🚨 মডেলের নাম এখানে আপডেট করা হলো (llama-3.1)
         completion = client.chat.completions.create(
-                       model="microsoft/phi-3-mini-128k-instruct:free",
+                                   model="openrouter/free",  # <-- অটোমেটিক ফ্রি মডেল রাউটার
             messages=[{"role": "user", "content": prompt}]
         )
         return {"reply": completion.choices[0].message.content}
