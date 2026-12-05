@@ -34,9 +34,12 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
 # 2. AI Setup (Gemini Cloud AI)
 # ==========================================
 # 🚨 এখানে তোমার আসল Gemini API Key বসাও (এক্সট্রা কোট ছাড়া)
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "তোমার_জেমিনি_কি_এখানে_ডিফল্ট_হিসেবে_রাখতে_পারো")
-client = genai.Client(api_key=GEMINI_API_KEY)
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
+client = genai.Client(
+    api_key=GEMINI_API_KEY, 
+    http_options={'api_version': 'v1beta'}
+)
 # ==========================================
 # 3. Database Models
 # ==========================================
@@ -246,7 +249,7 @@ def chat_with_ai(request: ChatRequest, db: Session = Depends(get_db), current_us
 
     try:
         response = client.models.generate_content(
-            model='gemini-1.5-flash', 
+            model='gemini-1.5-flash-latest', 
             contents=prompt,
         )
         return {"reply": response.text}
