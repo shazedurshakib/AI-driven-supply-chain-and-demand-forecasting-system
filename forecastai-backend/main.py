@@ -10,7 +10,7 @@ from jose import JWTError, jwt
 import pandas as pd
 from prophet import Prophet
 import io
-import os  # <-- এই লাইনটি নতুন যোগ করো
+import os
 from google import genai
 
 # ==========================================
@@ -19,7 +19,12 @@ from google import genai
 # 🚨 ডেটাবেস লিংক
 SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "তোমার_নিয়ন_লিংক_এখানে_ডিফল্ট_হিসেবে_রাখতে_পারো")
 
-engine = create_engine(SQLALCHEMY_DATABASE_URL) 
+# 🚨 ডেটাবেস কানেকশন ড্রপ ঠেকানোর জন্য pool_pre_ping এবং pool_recycle যোগ করা হলো
+engine = create_engine(
+    SQLALCHEMY_DATABASE_URL, 
+    pool_pre_ping=True, 
+    pool_recycle=300
+) 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
@@ -33,13 +38,12 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
 # ==========================================
 # 2. AI Setup (Gemini Cloud AI)
 # ==========================================
-# 🚨 এখানে তোমার আসল Gemini API Key বসাও (এক্সট্রা কোট ছাড়া)
+# 🚨 এখানে তোমার আসল Gemini API Key বসাও
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
-client = genai.Client(
-    api_key=GEMINI_API_KEY, 
-    http_options={'api_version': 'v1beta'}
-)
+# 🚨 v1beta বাদ দেওয়া হলো, ডিফল্ট v1 ব্যবহার করবে
+client = genai.Client(api_key=GEMINI_API_KEY)
+
 # ==========================================
 # 3. Database Models
 # ==========================================
@@ -248,8 +252,9 @@ def chat_with_ai(request: ChatRequest, db: Session = Depends(get_db), current_us
     """
 
     try:
+        # 🚨 মডেলের নাম gemini-2.0-flash করা হলো
         response = client.models.generate_content(
-            model='gemini-1.5-flash-latest', 
+            model='gemini-2.0-flash', 
             contents=prompt,
         )
         return {"reply": response.text}
