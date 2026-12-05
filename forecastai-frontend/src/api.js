@@ -1,7 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:8000/api',
+  baseURL: 'https://ai-driven-supply-chain-and-demand.onrender.com/api', // <-- এখানে নতুন লিংক
 });
 
 // প্রতিটি রিকোয়েস্টের সাথে টোকেন অ্যাটাচ করবে

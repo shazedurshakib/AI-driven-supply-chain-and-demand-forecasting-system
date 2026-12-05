@@ -16,7 +16,7 @@ export default function Login({ onLogin }) {
     try {
       if (isRegistering) {
         // Register
-        await axios.post('http://localhost:8000/api/register', formData);
+        await axios.post('https://ai-driven-supply-chain-and-demand.onrender.com/api/register', formData);
         setIsRegistering(false); // রেজিস্ট্রেশন সফল হলে লগইনে পাঠাবে
         setError('Registration successful! Please login.');
       } else {
@@ -25,9 +25,9 @@ export default function Login({ onLogin }) {
         formDetails.append('username', formData.email);
         formDetails.append('password', formData.password);
 
-        const res = await axios.post('http://localhost:8000/api/login', formDetails, {
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-        });
+        const res = await axios.post('https://ai-driven-supply-chain-and-demand.onrender.com/api/login', formDetails, {
+  headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
+});
         
         localStorage.setItem('token', res.data.access_token);
         onLogin(); // App.jsx-কে জানানো হলো
