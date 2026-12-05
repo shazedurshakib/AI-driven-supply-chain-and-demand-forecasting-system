@@ -7,4 +7,4 @@ prophet
 python-multipart
 passlib[bcrypt]
 python-jose[cryptography]
-google-genai
+openai
