@@ -39,8 +39,7 @@ oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
 # 2. AI Setup (Gemini Cloud AI)
 # ==========================================
 # 🚨 এখানে তোমার আসল Gemini API Key বসাও
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-
+GEMINI_API_KEY = os.getenvAQ.Ab8RN6LA7-WPhhgiggC69AFyJzJ8mBp1W5tiz3dq1aWjFJ1Ecg
 # 🚨 v1beta বাদ দেওয়া হলো, ডিফল্ট v1 ব্যবহার করবে
 client = genai.Client(api_key=GEMINI_API_KEY)
 
