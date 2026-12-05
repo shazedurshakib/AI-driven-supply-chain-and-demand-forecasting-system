@@ -10,6 +10,7 @@ from jose import JWTError, jwt
 import pandas as pd
 from prophet import Prophet
 import io
+import os  # <-- এই লাইনটি নতুন যোগ করো
 from google import genai
 
 # ==========================================
