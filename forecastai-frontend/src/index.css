@@ -1,8 +1,10 @@
+/* ১. গুগল ফন্ট সবার আগে ইমপোর্ট করতে হবে */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+/* ২. এরপর টেইলউইন্ড ডিরেক্টিভস বসবে */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 * {
   box-sizing: border-box;

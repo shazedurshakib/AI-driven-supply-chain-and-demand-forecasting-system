@@ -43,11 +43,11 @@ export default function Chatbot() {
 
       // ৩. AI-এর উত্তর স্ক্রিনে দেখানো
       setMessages((prev) => [...prev, { role: 'assistant', content: response.data.reply }]);
-    } catch (error) {
+        } catch (error) {
       console.error("Chat Error:", error);
       setMessages((prev) => [
         ...prev,
-        { role: 'assistant', content: "Sorry, I couldn't reach the AI server. Please ensure the Python backend and Ollama are running." }
+        { role: 'assistant', content: "Sorry, I couldn't reach the AI server. Please ensure the backend is running." }
       ]);
     } finally {
       setTyping(false);
@@ -61,7 +61,7 @@ export default function Chatbot() {
           <h1 className="text-3xl font-bold gradient-text">AI Assistant</h1>
           <p className="text-sm text-white/60 mt-1 flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            Powered by Local Ollama · Llama 3
+             Powered by Google Gemini · Cloud AI
           </p>
         </div>
         <button

@@ -10,25 +10,34 @@ from jose import JWTError, jwt
 import pandas as pd
 from prophet import Prophet
 import io
-import requests
+from google import genai
 
 # ==========================================
 # 1. Database & Security Setup
 # ==========================================
-SQLALCHEMY_DATABASE_URL = "postgresql+psycopg2://postgres:1234@localhost:5432/forecastai_db"
+# 🚨 ডেটাবেস লিংক
+SQLALCHEMY_DATABASE_URL = os.getenv("DATABASE_URL", "তোমার_নিয়ন_লিংক_এখানে_ডিফল্ট_হিসেবে_রাখতে_পারো")
+
 engine = create_engine(SQLALCHEMY_DATABASE_URL) 
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
 SECRET_KEY = "your-super-secret-key-change-this-in-production"
 ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 60 # ১ ঘণ্টা পর টোকেন এক্সপায়ার হবে
+ACCESS_TOKEN_EXPIRE_MINUTES = 60 
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/login")
 
 # ==========================================
-# 2. Database Models
+# 2. AI Setup (Gemini Cloud AI)
+# ==========================================
+# 🚨 এখানে তোমার আসল Gemini API Key বসাও (এক্সট্রা কোট ছাড়া)
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "তোমার_জেমিনি_কি_এখানে_ডিফল্ট_হিসেবে_রাখতে_পারো")
+client = genai.Client(api_key=GEMINI_API_KEY)
+
+# ==========================================
+# 3. Database Models
 # ==========================================
 class User(Base):
     __tablename__ = "users"
@@ -45,10 +54,11 @@ class Sale(Base):
     price = Column(Float)
     date = Column(DateTime, default=datetime.utcnow)
 
+# ডেটাবেসে টেবিল তৈরি করা
 Base.metadata.create_all(bind=engine)
 
 # ==========================================
-# 3. Pydantic Schemas
+# 4. Pydantic Schemas
 # ==========================================
 class UserCreate(BaseModel):
     name: str
@@ -86,7 +96,7 @@ def get_db():
         db.close()
 
 # ==========================================
-# 4. Auth Utility Functions
+# 5. Auth Utility Functions
 # ==========================================
 def verify_password(plain_password, hashed_password):
     return pwd_context.verify(plain_password, hashed_password)
@@ -120,7 +130,7 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
     return user
 
 # ==========================================
-# 5. Auth Routes
+# 6. Auth Routes
 # ==========================================
 @app.post("/api/register")
 def register(user: UserCreate, db: Session = Depends(get_db)):
@@ -137,7 +147,6 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 
 @app.post("/api/login", response_model=Token)
 def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    # form_data.username এর জায়গায় ফ্রন্টএন্ড থেকে email পাঠানো হবে
     user = db.query(User).filter(User.email == form_data.username).first()
     if not user or not verify_password(form_data.password, user.hashed_password):
         raise HTTPException(
@@ -153,7 +162,7 @@ def read_users_me(current_user: User = Depends(get_current_user)):
     return {"name": current_user.name, "email": current_user.email}
 
 # ==========================================
-# 6. Protected Routes (Only for Logged-in Users)
+# 7. Protected Routes 
 # ==========================================
 @app.get("/api/sales")
 def get_sales(db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
@@ -219,18 +228,33 @@ async def upload_sales_csv(file: UploadFile = File(...), db: Session = Depends(g
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Error: {str(e)}")
 
+# ==========================================
+# 8. Chatbot Endpoint (Gemini Cloud AI)
+# ==========================================
 @app.post("/api/chat")
 def chat_with_ai(request: ChatRequest, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
     total_sales = db.query(Sale).count()
     total_quantity = sum([sale.quantity for sale in db.query(Sale).all()])
     
-    prompt = f"You are an AI Supply Chain Assistant. Context: {total_sales} records, {total_quantity} items sold. User asks: '{request.message}'. Answer clearly."
+    prompt = f"""
+    You are an intelligent AI Supply Chain Assistant for ForecastAI. 
+    Context: There are {total_sales} sales records and {total_quantity} items sold.
+    User asks: "{request.message}"
+    Answer clearly and concisely.
+    """
+
     try:
-        ollama_response = requests.post("http://localhost:11434/api/generate", json={"model": "llama3", "prompt": prompt, "stream": False})
-        return {"reply": ollama_response.json().get("response", "Error.")}
+        response = client.models.generate_content(
+            model='gemini-1.5-flash', 
+            contents=prompt,
+        )
+        return {"reply": response.text}
     except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Ollama error: {str(e)}")
+        print("\n=== CHATBOT ERROR ===")
+        print(str(e))
+        print("=====================\n")
+        raise HTTPException(status_code=500, detail=str(e))
 
 @app.get("/")
 def read_root():
-    return {"message": "ForecastAI Backend is running with Full Auth!"}
+    return {"message": "ForecastAI Backend is deployed!"}
