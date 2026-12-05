@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+psycopg2-binary
+pandas
+prophet
+python-multipart
+passlib[bcrypt]
+python-jose[cryptography]
+google-genai
